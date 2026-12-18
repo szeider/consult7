@@ -50,7 +50,7 @@ Consult7 supports **Google's Gemini** family:
 **Quick mnemonics for power users:**
 - **`gemt`** = Gemini 4 Neon + think (flagship reasoning)
 - **`gemf`** = Gemini 3.8 Flash + fast (fast and cheap)
-- **`gptt`** = GPT-6 Astra + think (latest GPT, effort xhigh)
+- **`gptt`** = GPT-6.3 Astra + think (latest GPT, effort xhigh)
 - **`grot`** = Grok 4.7 + think (effort xhigh)
 - **`oput`** = Claude Opus 4.8 + think (adaptive thinking)
 - **`fabt`** = Claude Fable 5.1 + think (deepest reasoning, effort xhigh; premium)
@@ -118,8 +118,8 @@ Consult7 supports **all 500+ models** available on OpenRouter. Below are the fla
 
 | Model | Context | Use Case |
 |-------|---------|----------|
-| `openai/gpt-6-astra` | 1M | Latest top-tier GPT, effort-based reasoning; premium price |
-| `openai/gpt-6.1-terra` | 1M | Cheap GPT at a tenth of Astra's price; no ZDR |
+| `openai/gpt-6.3-astra` | 1M | Latest top-tier GPT, effort-based reasoning; premium price |
+| `openai/gpt-6.1-terra` | 1M | Cheap GPT at an eighth of Astra's price; no ZDR |
 | `google/gemini-4-neon` | 1M | **Flagship Gemini, effort-based reasoning (low/medium/high); 65,536 output tokens** |
 | `google/gemini-4-carbon` | 1M | Previous Gemini flagship, cheaper per token |
 | `google/gemini-4-argon` | 1M | Previous Gemini flagship, faster in `think` |
@@ -134,10 +134,10 @@ Consult7 supports **all 500+ models** available on OpenRouter. Below are the fla
 | `meta/muse-wonder` | 1M | Meta Muse Wonder, effort-based reasoning; long thinking in `mid` and `think` |
 | `openrouter/fusion` | 128k | Multi-model panel + judge (see Featured: Fusion) |
 
-Superseded IDs still work with their tuned settings: `openai/gpt-5.6-sol`, `openai/gpt-5.5`, `x-ai/grok-4.6`, `anthropic/claude-fable-5`, `google/gemini-3.1-pro-preview`.
+Superseded IDs still work with their tuned settings: `openai/gpt-6-astra`, `openai/gpt-5.6-sol`, `openai/gpt-5.5`, `x-ai/grok-4.6`, `anthropic/claude-fable-5`, `google/gemini-3.1-pro-preview`.
 
 **Quick mnemonics:**
-- `gptt` = `openai/gpt-6-astra` + `think` (latest GPT, deep reasoning [effort xhigh]; premium)
+- `gptt` = `openai/gpt-6.3-astra` + `think` (latest GPT, deep reasoning [effort xhigh]; premium)
 - `gemt` = `google/gemini-4-neon` + `think` (Gemini 4 Neon, deep reasoning [effort high])
 - `grot` = `x-ai/grok-4.7` + `think` (Grok 4.7, deep reasoning [effort xhigh]; 500K context — use `x-ai/grok-4.20` for bigger bundles)
 - `oput` = `anthropic/claude-opus-4.8` + `think` (Claude Opus, adaptive thinking)
@@ -152,7 +152,7 @@ You can use any OpenRouter model ID (e.g., `deepseek/deepseek-r1-0528`). See the
 
 ## Performance Modes
 
-- **`fast`**: No reasoning requested - quick answers, simple tasks. GPT-6 Astra, Grok 4.7 and Fable reason by design, so on them `fast` means their own default level (billed), shown in the footer as `reasoning: model default`. Gemini 4 Neon, 4 Carbon, 4 Argon, 3.8 Flash and 3.1 Pro get an explicit effort in every mode: `fast` = low, `mid` = medium, `think` = high
+- **`fast`**: No reasoning requested - quick answers, simple tasks. GPT-6.3 Astra, Grok 4.7 and Fable reason by design, so on them `fast` means their own default level (billed), shown in the footer as `reasoning: model default`. Gemini 4 Neon, 4 Carbon, 4 Argon, 3.8 Flash and 3.1 Pro get an explicit effort in every mode: `fast` = low, `mid` = medium, `think` = high
 - **`mid`**: Moderate reasoning - code reviews, bug analysis
 - **`think`**: Maximum reasoning - security audits, complex refactoring
 
@@ -193,7 +193,7 @@ The consultation tool accepts the following parameters:
   - Useful for generating reports, documentation, or analyses without flooding the agent's context
 - **zdr** (optional): Enable Zero Data Retention routing (default: `false`)
   - When `true`, routes only to endpoints with ZDR policy (prompts not retained by provider)
-  - ZDR available: GPT-6 Astra, Grok 4.7, Gemini 4 Neon, Carbon and Argon, Gemini 3.8 Flash, Gemini 3.1 Pro, Claude Opus 4.8, GPT-5, GPT-5.5, Grok 4.6
+  - ZDR available: GPT-6.3 Astra, Grok 4.7, Gemini 4 Neon, Carbon and Argon, Gemini 3.8 Flash, Gemini 3.1 Pro, Claude Opus 4.8, GPT-5, GPT-5.5, Grok 4.6
   - Not available: Claude Fable 5.1 and 5, GPT-6.1 Terra, GPT-5.6 Sol, Grok 4.20 (returns error)
 
 ## Usage Examples
@@ -242,6 +242,11 @@ claude mcp remove consult7 -s user
 ```
 
 ## Version History
+
+### v3.17.0
+- **GPT-6.3 Astra** (`openai/gpt-6.3-astra`) replaces GPT-6 Astra as the `gptt` model, in the `ULTRA` panel and for `consult7 <key> --test`: 1M context, $8/$40 per million tokens ($16/$60 above 272K prompt tokens), PDF input, ZDR supported. Same effort mapping as GPT-6 Astra: `fast` sends no effort (the model's default, medium), `mid` sends `high`, `think` sends `xhigh`; output budget 128,000 tokens in `mid` and `think`. Its reasoning cannot be switched off. In our tests it reasoned 5 to 7 times less than GPT-6 Astra on the same counting question, at a lower price per token.
+- **GPT-6 Astra** (`openai/gpt-6-astra`) stays available with its tuned settings.
+- **Fixes**: Claude Haiku 4.5, Opus 4.5 and Opus 4.6 get their real output limits (64,000, 64,000 and 128,000 tokens), so `mid` and `think` leave room for the answer after the reasoning. Wildcards work in directories whose names contain `[` or `?`, a named pipe or device file is rejected before the call, a malformed PDF object stream no longer fails the call, and the 100th `_updated` file name is used.
 
 ### v3.16.1
 - **Gemini 4 Neon** now uses the same effort mapping as the other Gemini models: `fast` = low, `mid` = medium, `think` = high, and an output budget of 65,536 tokens in every mode. In v3.16.0 `think` sent `xhigh` with a budget of 128,000 tokens, which OpenRouter accepts, but the provider stops at 65,536. On a 40K-token five-part review, `think` returned no answer in three of three runs: it spent all 65,536 output tokens on reasoning (about $1.08 per call). `mid` (effort high) answered the same review in about 5 minutes. A `[NO ANSWER]` or `[TRUNCATED]` line for Neon now states the true budget.

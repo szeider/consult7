@@ -43,7 +43,7 @@ async def test_api_connection(server: Consult7Server):
 
     if not server.api_key:
         print("\nError: No API key provided!")
-        print("Use --api-key flag")
+        print("Usage: consult7 <api-key> [--test]")
         return False
 
     # Use a default test model for each provider
@@ -146,8 +146,8 @@ async def main():
                             "type": "string",
                             "enum": ["fast", "mid", "think"],
                             "description": (
-                                "Performance mode: 'fast' (no reasoning requested, fastest; "
-                                "GPT-6 Astra, Grok 4.7 and Fable still reason at their own "
+                                "Performance mode: 'fast' (no reasoning effort sent, fastest; "
+                                "GPT-6.3 Astra, Grok 4.7 and Fable still reason at their own "
                                 "default level; the listed Gemini models get effort low), "
                                 "'mid' (moderate reasoning), "
                                 "'think' (maximum reasoning)"

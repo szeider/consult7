@@ -34,11 +34,16 @@ MIN_REASONING_BUDGET = 25_000
 # Thinking/Reasoning Token Limits by Model - Officially Supported Models Only
 THINKING_LIMITS = {
     # OpenAI models - use effort-based reasoning (not token counts)
-    # GPT-6 Astra: reasoning is MANDATORY (default effort medium; bare ≈ medium in probes),
-    # so the GPT "effort" profile would make mid ≡ fast. Effort honored and monotone
+    # GPT-6.3 Astra (GPTT since v3.17.0, $8/$40, 1.05M context): reasoning mandatory (`none`
+    # → 400), bare ≈ medium, effort honored and monotone (84/102/220/303/813 reasoning
+    # tokens low/medium/high/xhigh/max on a lattice prompt, probe 2026-12-18) — same shape
+    # as GPT-6 Astra, so effort_fable: fast = bare, mid = high, think = xhigh. ZDR 200.
+    "openai/gpt-6.3-astra": "effort_fable",
+    # GPT-6 Astra (legacy since v3.17.0): reasoning is MANDATORY (default effort medium;
+    # bare ≈ medium in probes), so the GPT "effort" profile would make mid ≡ fast. Effort honored and monotone
     # (verified low/medium/high/xhigh/max all 200; 33/45/72/105/160 reasoning tokens on a
     # moderate prompt) — reuse the effort_fable profile: fast=default, mid=high, think=xhigh.
-    "openai/gpt-6-astra": "effort_fable",
+    "openai/gpt-6-astra": "effort_fable",  # legacy
     # GPT-6.1 Terra (v3.12.0, cheap GPT, $1/$5): reasoning optional (`none` → 200 but
     # wrong answers), bare ≈ medium, effort honored (probe 2026-10-27, local/probe-terra.md)
     # — same shape as Astra, so effort_fable: fast = bare, mid = high, think = xhigh. ZDR 404.
@@ -112,7 +117,8 @@ THINKING_LIMITS = {
 # How each model handles reasoning token allocation
 MODEL_REASONING_BEHAVIOR = {
     # OpenAI: reasoning consumes max_tokens, effort-based (can use 50k+ tokens)
-    "openai/gpt-6-astra": REASONING_FROM_OUTPUT,
+    "openai/gpt-6.3-astra": REASONING_FROM_OUTPUT,
+    "openai/gpt-6-astra": REASONING_FROM_OUTPUT,  # legacy
     "openai/gpt-6.1-terra": REASONING_FROM_OUTPUT,
     "meta/muse-wonder": REASONING_FROM_OUTPUT,
     "google/gemini-4-neon": REASONING_FROM_OUTPUT,
@@ -148,7 +154,8 @@ MODEL_REASONING_BEHAVIOR = {
 MODEL_MAX_OUTPUT = {
     "anthropic/claude-fable-5.1": 128_000,
     "anthropic/claude-fable-5": 128_000,  # legacy
-    "openai/gpt-6-astra": 128_000,
+    "openai/gpt-6.3-astra": 128_000,
+    "openai/gpt-6-astra": 128_000,  # legacy
     "openai/gpt-6.1-terra": 128_000,
     "meta/muse-wonder": 128_000,  # /models reports 943,718; max_tokens reserves context
     # Gemini 4 Neon: /models reports 943,718 and max_tokens 128,000 is accepted, but the
@@ -161,11 +168,11 @@ MODEL_MAX_OUTPUT = {
     "openai/gpt-5.2": 128_000,  # legacy
     "anthropic/claude-opus-4.8": 128_000,
     "anthropic/claude-opus-4.7": 128_000,  # legacy
-    "anthropic/claude-opus-4.6": 32_000,  # legacy
+    "anthropic/claude-opus-4.6": 128_000,  # legacy
     "anthropic/claude-sonnet-4.6": 64_000,
-    "anthropic/claude-haiku-4.5": 16_000,
+    "anthropic/claude-haiku-4.5": 64_000,
     "anthropic/claude-sonnet-4.5": 64_000,  # legacy
-    "anthropic/claude-opus-4.5": 32_000,  # legacy
+    "anthropic/claude-opus-4.5": 64_000,  # legacy
     # Gemini 4 Carbon / Argon: OpenRouter lists 943K max output, but only the Vertex global
     # endpoint offers it; 65,536 keeps the Vertex regional endpoints eligible too.
     "google/gemini-4-carbon": 65_536,
@@ -196,7 +203,8 @@ FULL_OUTPUT_REASONING = frozenset(
     {
         "anthropic/claude-fable-5.1",
         "anthropic/claude-fable-5",  # legacy
-        "openai/gpt-6-astra",
+        "openai/gpt-6.3-astra",
+        "openai/gpt-6-astra",  # legacy
         "openai/gpt-6.1-terra",
         "google/gemini-4-carbon",
         # Muse Wonder: think (xhigh) spent 57.9K reasoning tokens on a 45K-token referee

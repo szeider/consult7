@@ -63,14 +63,14 @@ def count_pdf_pages(data: bytes) -> int:
             continue
         try:
             body = zlib.decompressobj().decompress(data[stream.end() : stream_end])
-        except zlib.error:
+            first = int(fields[b"First"])
+            header_ints = body[:first].split()
+            starts = sorted(
+                (int(header_ints[i + 1]), int(header_ints[i]))
+                for i in range(0, len(header_ints) - 1, 2)
+            )
+        except (zlib.error, ValueError):
             continue
-        first = int(fields[b"First"])
-        header_ints = body[:first].split()
-        starts = sorted(
-            (int(header_ints[i + 1]), int(header_ints[i]))
-            for i in range(0, len(header_ints) - 1, 2)
-        )
         for page in _PAGE_RE.finditer(body, first):
             offset = page.start() - first
             index = bisect.bisect_right(starts, (offset, float("inf"))) - 1
@@ -130,7 +130,8 @@ def expand_file_patterns(file_patterns: List[str]) -> Tuple[List[Path], List[str
 
                 # Use glob to expand; a pattern that selects nothing is an error,
                 # not a silent query-only call
-                found = [Path(p) for p in glob.glob(pattern) if Path(p).is_file()]
+                escaped = os.path.join(glob.escape(dir_part), file_part)
+                found = [Path(p) for p in glob.glob(escaped) if Path(p).is_file()]
                 kept = [p for p in found if not should_ignore_path(p)]
                 if not kept:
                     skipped = len(found)
@@ -151,6 +152,8 @@ def expand_file_patterns(file_patterns: List[str]) -> Tuple[List[Path], List[str
                             f"Directory provided, must specify files: {pattern}\n"
                             f"  Hint: Use wildcards to select files (e.g., {pattern}/*.py)"
                         )
+                    elif not path_obj.is_file():
+                        errors.append(f"Not a regular file: {pattern}")
                     elif should_ignore_path(path_obj):
                         errors.append(
                             f"File is on the ignore list and is never sent: {pattern}\n"
@@ -354,7 +357,7 @@ def save_output_to_file(content: str, output_path: str) -> Tuple[str, str]:
                 new_path = parent / f"{stem}_updated_{counter}{suffix}"
                 counter += 1
 
-            if counter >= 100:
+            if new_path.exists():
                 return "", (
                     f"Too many existing files with '_updated' suffix for: {output_path}\n"
                     f"Hint: Clean up old _updated files or choose a different filename"

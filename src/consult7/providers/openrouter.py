@@ -88,7 +88,7 @@ class OpenRouterProvider(BaseProvider):
                         "pricing": model_info.get("pricing"),
                         # "file" here means the model takes PDFs natively (v3.12.0)
                         "input_modalities": (model_info.get("architecture") or {}).get(
-                            "input_modalities", []
+                            "input_modalities"
                         ),
                         "raw_info": model_info,  # Keep full info for debugging
                     }
@@ -130,7 +130,8 @@ class OpenRouterProvider(BaseProvider):
             return (
                 "",
                 "No API key provided for OpenRouter. Start consult7 with your key: "
-                "`consult7 sk-or-v1-...` (or configure --api-key in your MCP client).",
+                "`consult7 sk-or-v1-...` (in an MCP client config, the key is the first entry "
+                "of args after consult7).",
                 None,
                 None,
             )
@@ -307,7 +308,7 @@ class OpenRouterProvider(BaseProvider):
                 effort_level = "high" if thinking_budget == "effort_fable_high" else "xhigh"
                 data["reasoning"] = {"effort": effort_level}
             elif uses_effort_gemini:
-                # Gemini 4 Carbon / Argon / 3.8 Flash / 3.1 Pro: effort in every mode (fast=low, mid=medium,
+                # Gemini 4 Neon / Carbon / Argon / 3.8 Flash / 3.1 Pro: effort in every mode (fast=low, mid=medium,
                 # think=high), since the bare call already reasons at medium or more
                 data["reasoning"] = {"effort": thinking_budget.removeprefix("effort_gemini_")}
             else:
@@ -318,7 +319,7 @@ class OpenRouterProvider(BaseProvider):
         # timeout-partial return paths agree (markers: -1/-2 OpenAI effort high/med,
         # (-3/-4 retired: old Gemini 3 profile), -5 Opus 4.8 / Grok 4.20 adaptive enabled,
         # -6/-7 effort_fable (Fable 5.x / Grok 4.6+ / GPT-6 Astra) effort high/xhigh,
-        # -8/-9/-10 effort_gemini (Gemini 4 Carbon / Argon / 3.8 Flash / 3.1 Pro) effort low/medium/high;
+        # -8/-9/-10 effort_gemini (Gemini 4 Neon / Carbon / Argon / 3.8 Flash / 3.1 Pro) effort low/medium/high;
         # an int for token-based reasoning; None when not in thinking mode).
         if thinking_mode and uses_effort_reasoning:
             budget_return = -1 if thinking_budget == "effort_high" else -2
@@ -374,7 +375,7 @@ class OpenRouterProvider(BaseProvider):
                                     f"Zero Data Retention not available for model '{model_name}'. "
                                     "No OpenRouter endpoint for this model meets the ZDR policy. "
                                     "Retry with zdr=false, or pick a ZDR-supported model "
-                                    "(e.g. google/gemini-4-carbon, anthropic/claude-opus-4.8). "
+                                    "(e.g. google/gemini-4-neon, anthropic/claude-opus-4.8). "
                                     f"Raw upstream response: {body_text}"
                                 ),
                                 None,
@@ -406,7 +407,7 @@ class OpenRouterProvider(BaseProvider):
                                 # Capture cost from the usage chunk (sent near the
                                 # end of the stream, often with an empty choices list)
                                 usage = chunk.get("usage")
-                                if usage and usage.get("cost") is not None:
+                                if usage and isinstance(usage.get("cost"), (int, float)):
                                     cost = usage["cost"]
 
                                 # A mid-stream error arrives as a data chunk with a
@@ -445,7 +446,7 @@ class OpenRouterProvider(BaseProvider):
                                     choice = chunk["choices"][0]
                                     delta = choice.get("delta", {})
                                     chunk_content = delta.get("content", "")
-                                    if chunk_content:
+                                    if isinstance(chunk_content, str) and chunk_content:
                                         collected_content.append(chunk_content)
                                     chunk_reasoning = delta.get("reasoning")
                                     if isinstance(chunk_reasoning, str) and chunk_reasoning:
@@ -505,8 +506,8 @@ class OpenRouterProvider(BaseProvider):
                 marker = truncated_marker(
                     f"Exceeded the {OPENROUTER_TIMEOUT:.0f}s (~{budget_mins:.0f} min) wall-clock "
                     f"cap; the text above is what streamed before the cap",
-                    "For FUSION, retry with a single model (e.g. openai/gpt-6-astra, "
-                    "google/gemini-4-carbon) or split the question.",
+                    "For FUSION, retry with a single model (e.g. openai/gpt-6.3-astra, "
+                    "google/gemini-4-neon) or split the question.",
                 )
                 return (process_llm_response(full_response) + marker, None, budget_return, cost)
             if reasoning_text:
@@ -562,7 +563,8 @@ class OpenRouterProvider(BaseProvider):
         if not has_answer:
             if reasoning_text:
                 cause = f"the stream ended ({stop_detail}) without answer text"
-                return (no_answer_response(cause, reasoning_text), None, budget_return, cost)
+                no_answer = no_answer_response(cause, reasoning_text, billed=bool(cost))
+                return (no_answer, None, budget_return, cost)
             reason = f", {stop_detail}" if finish_reason else ""
             return "", f"No content received from API (empty response{reason})", None, cost
 

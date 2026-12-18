@@ -268,7 +268,7 @@ async def consultation_impl(
             # effort_fable effort=xhigh (think tier; higher levels reserved)
             token_info += ", reasoning: effort=xhigh"
         elif thinking_budget in (-8, -9, -10):
-            # effort_gemini (Gemini 4 Carbon / Argon / 3.8 Flash / 3.1 Pro): fast/mid/think = low/medium/high
+            # effort_gemini (Gemini 4 Neon / Carbon / Argon / 3.8 Flash / 3.1 Pro): fast/mid/think = low/medium/high
             token_info += f", reasoning: effort={('low', 'medium', 'high')[-8 - thinking_budget]}"
         elif thinking_budget > 0:
             # Calculate percentage of maximum possible reasoning tokens

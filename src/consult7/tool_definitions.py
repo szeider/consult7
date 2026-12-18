@@ -13,7 +13,7 @@ class ToolDescriptions:
             '"google/gemini-4-argon" (Gemini 4 Argon, 1M context, previous flagship, faster in think)',
             '"google/gemini-3.8-flash" (Gemini 3.8 Flash, 1M context, fast and cheap)',
             '"anthropic/claude-fable-5.1" (Claude Fable 5.1, 1M context, most capable — premium price, for hard problems)',
-            '"anthropic/claude-opus-4.8" (Claude Opus 4.8, 1M context, adaptive thinking)',
+            '"anthropic/claude-opus-5.5" (Claude Opus 5.5, 1M context, effort-based reasoning)',
             '"anthropic/claude-sonnet-4.6" (Claude Sonnet 4.6, 1M context)',
             '"anthropic/claude-haiku-4.5" (Claude Haiku 4.5, 200k context, budget)',
             '"x-ai/grok-4.7" (Grok 4.7, 500K context, frontier Grok)',
@@ -45,7 +45,7 @@ Mnemonics:
 - gptt = openai/gpt-6.3-astra + think (premium)
 - gemt = google/gemini-4-neon + think
 - grot = x-ai/grok-4.7 + think (500K context, slow; bigger bundles: x-ai/grok-4.20, 2M)
-- oput / opuf = anthropic/claude-opus-4.8 + think / fast
+- oput / opuf = anthropic/claude-opus-5.5 + think / fast
 - fabt / fabm = anthropic/claude-fable-5.1 + think / mid (premium, hard problems)
 - gemf = google/gemini-3.8-flash + fast
 - ULTRA = GPTT, GROT and FABT in parallel (3 calls in one message)
@@ -98,7 +98,7 @@ Mnemonics:
         return (
             "Optional: Enable Zero Data Retention. When true, routes only to endpoints "
             "with ZDR policy (prompts not retained by provider). Default: false. "
-            "ZDR available: GPT-6.3 Astra, Grok 4.7, Gemini 4 Neon, Carbon and Argon, Gemini 3.8 Flash, Gemini 3.1 Pro, Claude Opus 4.8, "
+            "ZDR available: GPT-6.3 Astra, Grok 4.7, Gemini 4 Neon, Carbon and Argon, Gemini 3.8 Flash, Gemini 3.1 Pro, Claude Opus 5.5 and 4.8, "
             "GPT-5, GPT-5.5, Grok 4.6. "
             "Not available: Claude Fable 5.1 and 5 (require 30-day retention), GPT-6.1 Terra, "
             "GPT-5.6 Sol, Grok 4.20"
@@ -108,8 +108,8 @@ Mnemonics:
     def _get_provider_notes(cls, provider: str) -> str:
         """Get provider-specific notes."""
         return (
-            "Modes: fast = no effort sent, Gemini low (GPT-6.3 Astra, Grok 4.7 and Fable "
-            "reason at their default); mid = moderate reasoning; think = maximum "
+            "Modes: fast = no effort sent, Gemini low (GPT-6.3 Astra, Grok 4.7, Opus 5.5 and "
+            "Fable reason at their default); mid = moderate reasoning; think = maximum "
             "reasoning. A time cap, spent output budget or broken stream returns the partial "
             "answer marked [TRUNCATED], or only the reasoning marked [NO ANSWER]; then split "
             "the task (FUSE: use one model)."

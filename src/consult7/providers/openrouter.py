@@ -375,7 +375,7 @@ class OpenRouterProvider(BaseProvider):
                                     f"Zero Data Retention not available for model '{model_name}'. "
                                     "No OpenRouter endpoint for this model meets the ZDR policy. "
                                     "Retry with zdr=false, or pick a ZDR-supported model "
-                                    "(e.g. google/gemini-4-neon, anthropic/claude-opus-4.8). "
+                                    "(e.g. google/gemini-4-neon, anthropic/claude-opus-5.5). "
                                     f"Raw upstream response: {body_text}"
                                 ),
                                 None,

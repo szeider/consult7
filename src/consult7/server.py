@@ -147,7 +147,7 @@ async def main():
                             "enum": ["fast", "mid", "think"],
                             "description": (
                                 "Performance mode: 'fast' (no reasoning effort sent, fastest; "
-                                "GPT-6.3 Astra, Grok 4.7 and Fable still reason at their own "
+                                "GPT-6.3 Astra, Grok 4.7, Opus 5.5 and Fable still reason at their own "
                                 "default level; the listed Gemini models get effort low), "
                                 "'mid' (moderate reasoning), "
                                 "'think' (maximum reasoning)"

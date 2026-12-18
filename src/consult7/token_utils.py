@@ -90,8 +90,16 @@ THINKING_LIMITS = {
     # xhigh/max all accepted, unlike Opus 4.8 which is toggle-only). Two productive tiers —
     # max reserved (Anthropic + our token data: overthinking + ~2x reasoning tokens).
     "anthropic/claude-fable-5": "effort_fable",  # legacy
-    # Opus 4.8: adaptive thinking only, reasoning.max_tokens/effort ignored — use "toggle"
-    "anthropic/claude-opus-4.8": "toggle",
+    # Opus 5.5 (OPUT/OPUF since v3.18.0, $4/$20, 1M context): reasoning mandatory (`none` →
+    # 400), default effort high, bare ≈ high; all five efforts accepted. Honored coarsely,
+    # as on Fable 5: lattice prompt low/medium/high/xhigh/max = 70/73/108/124/497 reasoning
+    # tokens (repeat 77/95/77/110); counting question low 1,153, medium 931, high
+    # 6,782/1,342, xhigh 2,808/1,525/2,448, bare 5,444 (probe 2026-12-18). effort_fable:
+    # fast = bare, mid = high, think = xhigh. ZDR 200 (Amazon Bedrock).
+    "anthropic/claude-opus-5.5": "effort_fable",
+    # Opus 4.8 (legacy since v3.18.0): adaptive thinking only, reasoning.max_tokens/effort
+    # ignored — use "toggle"
+    "anthropic/claude-opus-4.8": "toggle",  # legacy
     "anthropic/claude-opus-4.7": "toggle",  # legacy
     "anthropic/claude-opus-4.6": 31_999,  # legacy
     "anthropic/claude-sonnet-4.6": 31_999,
@@ -129,7 +137,8 @@ MODEL_REASONING_BEHAVIOR = {
     # Anthropic: reasoning consumes max_tokens
     "anthropic/claude-fable-5.1": REASONING_FROM_OUTPUT,
     "anthropic/claude-fable-5": REASONING_FROM_OUTPUT,  # legacy
-    "anthropic/claude-opus-4.8": REASONING_FROM_OUTPUT,
+    "anthropic/claude-opus-5.5": REASONING_FROM_OUTPUT,
+    "anthropic/claude-opus-4.8": REASONING_FROM_OUTPUT,  # legacy
     "anthropic/claude-opus-4.7": REASONING_FROM_OUTPUT,  # legacy
     "anthropic/claude-opus-4.6": REASONING_FROM_OUTPUT,  # legacy
     "anthropic/claude-sonnet-4.6": REASONING_FROM_OUTPUT,
@@ -166,7 +175,8 @@ MODEL_MAX_OUTPUT = {
     "openai/gpt-5.5": 128_000,  # legacy
     "openai/gpt-5.4": 128_000,  # legacy
     "openai/gpt-5.2": 128_000,  # legacy
-    "anthropic/claude-opus-4.8": 128_000,
+    "anthropic/claude-opus-5.5": 128_000,
+    "anthropic/claude-opus-4.8": 128_000,  # legacy
     "anthropic/claude-opus-4.7": 128_000,  # legacy
     "anthropic/claude-opus-4.6": 128_000,  # legacy
     "anthropic/claude-sonnet-4.6": 64_000,
@@ -203,6 +213,7 @@ FULL_OUTPUT_REASONING = frozenset(
     {
         "anthropic/claude-fable-5.1",
         "anthropic/claude-fable-5",  # legacy
+        "anthropic/claude-opus-5.5",
         "openai/gpt-6.3-astra",
         "openai/gpt-6-astra",  # legacy
         "openai/gpt-6.1-terra",
@@ -220,6 +231,8 @@ FULL_OUTPUT_REASONING = frozenset(
 # 8,000 it spent the whole budget on reasoning (field report 2026-11-17).
 FAST_MAX_TOKENS = {
     "meta/muse-wonder": 64_000,
+    # Opus 5.5 reasons at about effort high in fast (5,444 reasoning tokens on one short prompt)
+    "anthropic/claude-opus-5.5": 64_000,
 }
 
 # effort_gemini markers (Gemini 4 Neon / Carbon / Argon / 3.8 Flash / 3.1 Pro), sent in fast/mid/think

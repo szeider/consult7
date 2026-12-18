@@ -28,7 +28,7 @@
 ### Deep analysis with reasoning
 * **Files:** `["/Users/john/webapp/src/*.py", "/Users/john/webapp/auth/*.py", "/Users/john/webapp/api/*.js"]`
 * **Query:** "Analyze the authentication flow across this codebase. Think step by step about security vulnerabilities and suggest improvements"
-* **Model:** `"anthropic/claude-opus-4.8"`
+* **Model:** `"anthropic/claude-opus-5.5"`
 * **Mode:** `"think"`
 
 ### Generate a report saved to file
@@ -52,14 +52,14 @@ Consult7 supports **Google's Gemini** family:
 - **`gemf`** = Gemini 3.8 Flash + fast (fast and cheap)
 - **`gptt`** = GPT-6.3 Astra + think (latest GPT, effort xhigh)
 - **`grot`** = Grok 4.7 + think (effort xhigh)
-- **`oput`** = Claude Opus 4.8 + think (adaptive thinking)
+- **`oput`** = Claude Opus 5.5 + think (effort xhigh)
 - **`fabt`** = Claude Fable 5.1 + think (deepest reasoning, effort xhigh; premium)
 - **`ULTRA`** = Run GPTT, GROT, and FABT in parallel (3 frontier models)
 - **`FUSE`** = Fusion: a frontier panel deliberates and a judge synthesizes, in one call
 
 These mnemonics make it easy to reference model+mode combinations in your queries.
 
-> **Note on Fable 5.1.** `anthropic/claude-fable-5.1` is Anthropic's most capable model but priced at a premium (~2× Opus 4.8). It **does not replace Opus 4.8** as the everyday Claude choice for single calls. Since v3.11.0 it holds the Anthropic seat in the `ULTRA` panel (which is meant for hard questions anyway). Unlike Opus 4.8 (adaptive thinking only), OpenRouter honors Fable's effort scale, so `mid`/`think` map to `effort=high`/`effort=xhigh`.
+> **Note on Fable 5.1.** `anthropic/claude-fable-5.1` is Anthropic's most capable model but priced at a premium (2.5× Opus 5.5). It **does not replace Opus 5.5** as the everyday Claude choice for single calls. Since v3.11.0 it holds the Anthropic seat in the `ULTRA` panel (which is meant for hard questions anyway). For both models OpenRouter honors the effort scale, so `mid`/`think` map to `effort=high`/`effort=xhigh`.
 
 ## Featured: Fusion (multi-model analysis)
 
@@ -125,7 +125,7 @@ Consult7 supports **all 500+ models** available on OpenRouter. Below are the fla
 | `google/gemini-4-argon` | 1M | Previous Gemini flagship, faster in `think` |
 | `google/gemini-3.8-flash` | 1M | **Gemini 3.8 Flash, fast and cheap** |
 | `anthropic/claude-fable-5.1` | 1M | Most capable; **premium price — reserved for hard problems** |
-| `anthropic/claude-opus-4.8` | 1M | Best quality, adaptive thinking |
+| `anthropic/claude-opus-5.5` | 1M | Best quality, effort-based reasoning |
 | `anthropic/claude-sonnet-4.6` | 1M | Excellent reasoning, fast |
 | `anthropic/claude-haiku-4.5` | 200k | Budget, very fast |
 | `x-ai/grok-4.7` | 500k | Frontier Grok, effort-based reasoning |
@@ -134,14 +134,14 @@ Consult7 supports **all 500+ models** available on OpenRouter. Below are the fla
 | `meta/muse-wonder` | 1M | Meta Muse Wonder, effort-based reasoning; long thinking in `mid` and `think` |
 | `openrouter/fusion` | 128k | Multi-model panel + judge (see Featured: Fusion) |
 
-Superseded IDs still work with their tuned settings: `openai/gpt-6-astra`, `openai/gpt-5.6-sol`, `openai/gpt-5.5`, `x-ai/grok-4.6`, `anthropic/claude-fable-5`, `google/gemini-3.1-pro-preview`.
+Superseded IDs still work with their tuned settings: `openai/gpt-6-astra`, `openai/gpt-5.6-sol`, `openai/gpt-5.5`, `x-ai/grok-4.6`, `anthropic/claude-fable-5`, `anthropic/claude-opus-4.8`, `google/gemini-3.1-pro-preview`.
 
 **Quick mnemonics:**
 - `gptt` = `openai/gpt-6.3-astra` + `think` (latest GPT, deep reasoning [effort xhigh]; premium)
 - `gemt` = `google/gemini-4-neon` + `think` (Gemini 4 Neon, deep reasoning [effort high])
 - `grot` = `x-ai/grok-4.7` + `think` (Grok 4.7, deep reasoning [effort xhigh]; 500K context — use `x-ai/grok-4.20` for bigger bundles)
-- `oput` = `anthropic/claude-opus-4.8` + `think` (Claude Opus, adaptive thinking)
-- `opuf` = `anthropic/claude-opus-4.8` + `fast` (Claude Opus, no reasoning)
+- `oput` = `anthropic/claude-opus-5.5` + `think` (Claude Opus, deep reasoning [effort xhigh])
+- `opuf` = `anthropic/claude-opus-5.5` + `fast` (Claude Opus, no effort sent; the model still reasons at its default)
 - `fabt` = `anthropic/claude-fable-5.1` + `think` (Claude Fable, deepest reasoning [effort xhigh]; premium, hard problems only)
 - `fabm` = `anthropic/claude-fable-5.1` + `mid` (Claude Fable, high-effort reasoning; premium)
 - `gemf` = `google/gemini-3.8-flash` + `fast` (Gemini 3.8 Flash, fast and cheap)
@@ -193,7 +193,7 @@ The consultation tool accepts the following parameters:
   - Useful for generating reports, documentation, or analyses without flooding the agent's context
 - **zdr** (optional): Enable Zero Data Retention routing (default: `false`)
   - When `true`, routes only to endpoints with ZDR policy (prompts not retained by provider)
-  - ZDR available: GPT-6.3 Astra, Grok 4.7, Gemini 4 Neon, Carbon and Argon, Gemini 3.8 Flash, Gemini 3.1 Pro, Claude Opus 4.8, GPT-5, GPT-5.5, Grok 4.6
+  - ZDR available: GPT-6.3 Astra, Grok 4.7, Gemini 4 Neon, Carbon and Argon, Gemini 3.8 Flash, Gemini 3.1 Pro, Claude Opus 5.5 and 4.8, GPT-5, GPT-5.5, Grok 4.6
   - Not available: Claude Fable 5.1 and 5, GPT-6.1 Terra, GPT-5.6 Sol, Grok 4.20 (returns error)
 
 ## Usage Examples
@@ -242,6 +242,10 @@ claude mcp remove consult7 -s user
 ```
 
 ## Version History
+
+### v3.18.0
+- **Claude Opus 5.5** (`anthropic/claude-opus-5.5`) replaces Opus 4.8 as the `oput`/`opuf` model: 1M context, $4/$20 per million tokens (Opus 4.8: $5/$25), PDF input, ZDR supported. Unlike Opus 4.8, OpenRouter passes its effort scale through, so it uses the same effort mapping as Fable: `fast` sends no effort (the model's default, high), `mid` sends `high`, `think` sends `xhigh`; output budget 128,000 tokens in `mid` and `think`, 64,000 in `fast`. Its reasoning cannot be switched off, so `opuf` reasons too.
+- **Claude Opus 4.8** (`anthropic/claude-opus-4.8`) stays available with its tuned settings.
 
 ### v3.17.0
 - **GPT-6.3 Astra** (`openai/gpt-6.3-astra`) replaces GPT-6 Astra as the `gptt` model, in the `ULTRA` panel and for `consult7 <key> --test`: 1M context, $8/$40 per million tokens ($16/$60 above 272K prompt tokens), PDF input, ZDR supported. Same effort mapping as GPT-6 Astra: `fast` sends no effort (the model's default, medium), `mid` sends `high`, `think` sends `xhigh`; output budget 128,000 tokens in `mid` and `think`. Its reasoning cannot be switched off. In our tests it reasoned 5 to 7 times less than GPT-6 Astra on the same counting question, at a lower price per token.
